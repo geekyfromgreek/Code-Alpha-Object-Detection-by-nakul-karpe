@@ -19,16 +19,28 @@ with open("coco.txt", "r") as file:
 model = YOLO("yolov8n.pt")
 
 # --- Start the webcam ---
-cap = cv2.VideoCapture(0)
+# On Windows, cv2.CAP_DSHOW often works better
+cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+if not cap.isOpened():
+    print("Webcam 0 with DSHOW not found, trying index 1...")
+    cap = cv2.VideoCapture(1, cv2.CAP_DSHOW)
+
+# Fallback to default backend if DSHOW fails
+if not cap.isOpened():
+    print("DSHOW failed, trying default backend...")
+    cap = cv2.VideoCapture(0)
 
 # set the resolution to 1280x720 for better quality
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
-# check if webcam opened properly
+# final check if webcam opened properly
 if not cap.isOpened():
-    print("Error: Could not open webcam.")
-    print("Make sure your webcam is connected and not being used by another app.")
+    print("-" * 40)
+    print("ERROR: COULD NOT OPEN ANY WEBCAM!")
+    print("1. Check if your webcam is plugged in.")
+    print("2. Close any other apps using the camera (Zoom, Teams, etc.)")
+    print("-" * 40)
     exit()
 
 print("Webcam started successfully!")
